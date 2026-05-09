@@ -1,0 +1,55 @@
+.nm-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.nm-toolbar {
+  border-bottom: 1px solid #e0e0e0;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.nm-count { color: #666; margin-left: auto; }
+
+.nm-grid-wrap {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nm-formula-preview {
+  font-size: 11px;
+  color: #444;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+  display: block;
+}
+
+.nm-actions {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.nm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nm-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.nm-error {
+  padding: 6px 10px;
+  background: #fde7e9;
+  color: #c50f1f;
+  font-size: 12px;
+}
