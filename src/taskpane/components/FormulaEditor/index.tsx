@@ -1,6 +1,6 @@
 import React, { useCallback, useRef } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
-import { Button, Toolbar, ToolbarButton, Text, Spinner, Badge } from "@fluentui/react-components";
+import { Toolbar, ToolbarButton, Text, Spinner, Badge, Tooltip } from "@fluentui/react-components";
 import { CheckmarkRegular, DismissRegular, TextEditStyleRegular } from "@fluentui/react-icons";
 import { useFormula } from "../../hooks/useFormula";
 import { formatFormula, collapseFormula } from "../../utils/formula-formatter";
@@ -8,18 +8,28 @@ import { registerExcelLanguage, LANGUAGE_ID } from "../../utils/monaco-excel";
 import type * as Monaco from "monaco-editor";
 import "./FormulaEditor.css";
 
-export const FormulaEditor: React.FC = () => {
+interface Props {
+  collapseOnCommit?: boolean;
+}
+
+const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
+const MOD = isMac ? "⌘" : "Ctrl";
+
+export const FormulaEditor: React.FC<Props> = ({ collapseOnCommit = true }) => {
   const { formula, address, isDirty, isLoading, error, setFormula, commit, discard } = useFormula();
   const monacoRef = useRef<typeof Monaco | null>(null);
+
+  const handleCommit = useCallback(async () => {
+    if (collapseOnCommit) setFormula(collapseFormula(formula));
+    await commit();
+  }, [collapseOnCommit, formula, setFormula, commit]);
 
   const handleMount: OnMount = (editor, monaco) => {
     monacoRef.current = monaco;
     registerExcelLanguage(monaco);
     monaco.editor.setTheme("excel-light");
 
-    // Ctrl+Enter / Cmd+Enter → commit
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => commit());
-    // Escape → discard
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => handleCommit());
     editor.addCommand(monaco.KeyCode.Escape, () => discard());
   };
 
@@ -41,29 +51,38 @@ export const FormulaEditor: React.FC = () => {
       </div>
 
       <Toolbar size="small" className="fe-toolbar">
-        <ToolbarButton icon={<TextEditStyleRegular />} onClick={handleFormat} title="Format formula">
-          Format
-        </ToolbarButton>
-        <ToolbarButton onClick={handleCollapse} title="Collapse to single line">
-          Collapse
-        </ToolbarButton>
-        <ToolbarButton
-          icon={<CheckmarkRegular />}
-          onClick={commit}
-          disabled={!isDirty}
-          appearance={isDirty ? "primary" : "subtle"}
-          title="Commit (Ctrl+Enter)"
-        >
-          Commit
-        </ToolbarButton>
-        <ToolbarButton
-          icon={<DismissRegular />}
-          onClick={discard}
-          disabled={!isDirty}
-          title="Discard (Escape)"
-        >
-          Discard
-        </ToolbarButton>
+        <Tooltip content="Pretty-print with indentation" relationship="label">
+          <ToolbarButton icon={<TextEditStyleRegular />} onClick={handleFormat}>
+            Format
+          </ToolbarButton>
+        </Tooltip>
+
+        <Tooltip content="Collapse to single line" relationship="label">
+          <ToolbarButton onClick={handleCollapse}>
+            Collapse
+          </ToolbarButton>
+        </Tooltip>
+
+        <Tooltip content={`Commit formula to cell (${MOD}+Enter)`} relationship="label">
+          <ToolbarButton
+            icon={<CheckmarkRegular />}
+            onClick={handleCommit}
+            disabled={!isDirty}
+            appearance={isDirty ? "primary" : "subtle"}
+          >
+            Commit
+          </ToolbarButton>
+        </Tooltip>
+
+        <Tooltip content="Discard changes (Esc)" relationship="label">
+          <ToolbarButton
+            icon={<DismissRegular />}
+            onClick={discard}
+            disabled={!isDirty}
+          >
+            Discard
+          </ToolbarButton>
+        </Tooltip>
       </Toolbar>
 
       <div className="fe-editor-wrap">

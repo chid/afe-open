@@ -1,7 +1,8 @@
 import React from "react";
-import Editor from "@monaco-editor/react";
-import { Input, Label, Textarea, Text } from "@fluentui/react-components";
+import Editor, { type OnMount } from "@monaco-editor/react";
+import { Input, Label, Text } from "@fluentui/react-components";
 import type { Module } from "../../services/excel/modules";
+import { registerModuleLanguage, MODULE_LANGUAGE_ID } from "../../utils/monaco-module";
 
 interface Props {
   module: Module;
@@ -9,6 +10,11 @@ interface Props {
 }
 
 export const ModuleEditor: React.FC<Props> = ({ module, onChange }) => {
+  const handleMount: OnMount = (_, monaco) => {
+    registerModuleLanguage(monaco);
+    monaco.editor.setTheme("module-light");
+  };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <Label htmlFor="me-name">Module Name</Label>
@@ -31,9 +37,10 @@ export const ModuleEditor: React.FC<Props> = ({ module, onChange }) => {
       <Label>Functions <Text size={100}>(one per line: <code>NAME(args) = body</code>)</Text></Label>
       <div style={{ height: 260, border: "1px solid #e0e0e0", borderRadius: 4, overflow: "hidden" }}>
         <Editor
-          language="plaintext"
+          language={MODULE_LANGUAGE_ID}
           value={module.source}
           onChange={(v) => onChange({ ...module, source: v ?? "" })}
+          onMount={handleMount}
           options={{
             minimap: { enabled: false },
             lineNumbers: "on",
